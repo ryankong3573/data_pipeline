@@ -1,0 +1,13 @@
+crypto_bi:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: LYWBJVP-OT51151
+      user: DBT_USER
+      private_key_path: /opt/airflow/keys/dbt_key.p8
+      role: SYSADMIN
+      warehouse: BIT_OHLC
+      database: CRYPTO_DB
+      schema: ANALYTICS
+      threads: 4

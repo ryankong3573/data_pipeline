@@ -1,6 +1,6 @@
 services:
   kafka:
-    image: apache/kafka:latest
+    image: apache/kafka:4.3.1
     container_name: kafka
     restart: unless-stopped
     ports:
@@ -56,15 +56,40 @@ services:
         - bash
         - -c
         -  |
-          confluent-hub install --no-prompt snowflakeinc/snowflake-kafka-connector:latest
+          confluent-hub install --no-prompt snowflakeinc/snowflake-kafka-connector:4.3.1
           /etc/confluent/docker/run
   producer:
     build: .
     container_name: producer
+    environment:
+      KAFKA_BOOTSTRAP: kafka:19092
     depends_on:
       - kafka
     restart: unless-stopped
 
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    container_name: airflow
+    command: standalone
+    user: "1000:0"
+    restart: unless-stopped
+    depends_on:
+      - kafka
+    ports:
+      - "8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      KAFKA_BOOTSTRAP: kafka:19092
+      SNOWFLAKE_KEY_PATH: /opt/airflow/keys/dbt_key.p8
+      DBT_PROFILES_DIR: /opt/airflow/dbt_profiles
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./crypto_bi:/opt/airflow/crypto_bi
+      - ./backfill:/opt/airflow/backfill
+      - ./dbt_profiles:/opt/airflow/dbt_profiles
+      - ./dbt_key.p8:/opt/airflow/keys/dbt_key.p8:ro
 
 volumes:
   kafka-data:

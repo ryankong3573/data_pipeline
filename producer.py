@@ -3,7 +3,7 @@ from websockets.exceptions import ConnectionClosedError
 from confluent_kafka import Producer
 import asyncio
 import json
-
+import os
 
 
 URL = 'wss://ws.kraken.com/v2'
@@ -20,7 +20,7 @@ SUBSCRIPTION = {
     }
 }
 
-producer = Producer({"bootstrap.servers":"kafka:19092"})
+producer = Producer({"bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP", "localhost:9092")})
 
 
 async def main():
